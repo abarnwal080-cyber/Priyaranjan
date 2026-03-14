@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jaggery Order Placement</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background-color: #fffbeb; /* Light amber background */
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(245, 158, 11, 0.2);
+        }
+        .price-card {
+            background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%);
+            border: 2px solid #f59e0b;
+        }
+        .ai-btn {
+            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+        }
+        /* Success Screen Overlay */
+        #successScreen {
+            display: none;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <div id="successScreen" class="fixed inset-0 bg-white z-[100] flex-col items-center justify-center text-center p-6">
+        <div class="max-w-md mx-auto bg-amber-50 p-8 rounded-3xl border-2 border-amber-500 shadow-2xl mt-20">
+            <div class="text-7xl mb-4">🎉</div>
+            <h2 class="text-3xl font-black text-amber-900 mb-2">Order Submitted!</h2>
+            <p class="text-amber-800 text-lg mb-8 font-medium">You will get your product status via WhatsApp message from our team.</p>
+            <button onclick="location.reload()" class="bg-amber-600 hover:bg-amber-700 text-white px-8 py-3 rounded-xl font-bold transition-all shadow-lg active:scale-95">
+                Place Another Order
+            </button>
+        </div>
+    </div>
+
+    <div id="mainContent" class="flex flex-col flex-grow">
+        <nav class="bg-amber-600 text-white shadow-md p-4 sticky top-0 z-50">
+            <div class="max-w-5xl mx-auto flex justify-between items-center">
+                <h1 class="text-2xl font-black tracking-tight flex items-center gap-2">
+                    🍯 Jaggery Order <span class="text-amber-200 font-medium">Placement</span>
+                </h1>
+                <div class="text-xs font-bold bg-amber-800 px-3 py-1 rounded-full shadow-inner">
+                    100% Pure & Natural
+                </div>
+            </div>
+        </nav>
+
+        <main class="flex-grow max-w-5xl mx-auto w-full p-4 md:p-6 grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+
+            <div class="md:col-span-5 flex flex-col gap-6">
+                <section class="price-card p-6 rounded-2xl shadow-lg relative overflow-hidden">
+                    <div class="absolute top-0 right-0 bg-red-600 text-white text-[10px] px-3 py-1 font-black uppercase tracking-widest rounded-bl-lg shadow-md">Today's Offer</div>
+                    
+                    <h2 class="text-2xl font-black text-amber-900 mb-6 flex items-center gap-2 border-b-2 border-amber-200 pb-2">
+                        💰 Special Price List
+                    </h2>
+                    
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center p-3 bg-white rounded-xl shadow-sm border border-amber-100">
+                            <span class="font-bold text-slate-700 text-lg">500 g</span>
+                            <span class="font-black text-amber-700 text-xl">₹229</span>
+                        </div>
+                        <div class="flex justify-between items-center p-3 bg-white rounded-xl shadow-sm border border-amber-100">
+                            <span class="font-bold text-slate-700 text-lg">750 g</span>
+                            <span class="font-black text-amber-700 text-xl">₹279</span>
+                        </div>
+                        <div class="flex justify-between items-center p-3 bg-white rounded-xl shadow-sm border border-amber-100">
+                            <span class="font-bold text-slate-700 text-lg">1 kg</span>
+                            <span class="font-black text-amber-700 text-xl">₹299</span>
+                        </div>
+                        
+                        <div class="flex justify-between items-center p-4 bg-amber-500 rounded-xl shadow-md border-2 border-amber-600 relative mt-2 transform hover:scale-[1.02] transition-transform">
+                            <div class="absolute -top-3 -left-2 bg-red-600 text-white text-[10px] px-2 py-0.5 rounded-full font-black uppercase shadow-sm animate-pulse">Super Saving</div>
+                            <div class="flex flex-col">
+                                <span class="font-black text-white text-lg">2 kg (Maha Pack)</span>
+                                <span class="text-xs text-amber-100 font-bold uppercase">Best Value Deal!</span>
+                            </div>
+                            <span class="font-black text-3xl text-white">₹399</span>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <div class="md:col-span-7 flex flex-col gap-6">
+                <section class="glass-panel p-6 md:p-8 rounded-2xl shadow-xl border-t-4 border-amber-500">
+                    <div class="mb-6 border-b border-slate-200 pb-4">
+                        <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+                            📋 Customer Details
+                        </h2>
+                        <p class="text-sm text-slate-500 mt-1">Fill the form carefully. Use ✨ AI to format your address.</p>
+                    </div>
+
+                    <form id="orderForm" class="space-y-5">
+                        <div class="bg-amber-50 p-4 rounded-xl border border-amber-200">
+                            <label class="block text-sm font-bold text-amber-900 mb-2">Select Product Quantity *</label>
+                            <select id="quantity" required class="w-full px-4 py-3 border border-amber-300 rounded-lg focus:ring-2 focus:ring-amber-500 outline-none bg-white font-semibold text-slate-700 cursor-pointer shadow-sm">
+                                <option value="" disabled selected>-- Choose your pack --</option>
+                                <option value="500g">500 g - ₹229</option>
+                                <option value="750g">750 g - ₹279</option>
+                                <option value="1kg">1 kg - ₹299</option>
+                                <option value="2kg">2 kg (Maha Pack) - ₹399 (Super Saving!)</option>
+                            </select>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Full Name *</label>
+                                <input type="text" id="fullName" required class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none transition-all" placeholder="Enter full name">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">WhatsApp Number *</label>
+                                <div class="flex shadow-sm">
+                                    <span class="inline-flex items-center px-3 border border-r-0 border-slate-300 bg-slate-50 text-slate-500 rounded-l-lg text-sm font-bold">+91</span>
+                                    <input type="tel" id="phone" pattern="[0-9]{10}" required class="w-full px-4 py-2 border border-slate-300 rounded-r-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none transition-all" placeholder="10-digit number">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">PIN Code *</label>
+                                <input type="text" id="pincode" maxlength="6" pattern="[0-9]{6}" required class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none transition-all" placeholder="6-digit PIN">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">City / Village *</label>
+                                <input type="text" id="city" required class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none transition-all" placeholder="Enter city name">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">District *</label>
+                                <input type="text" id="district" required class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none transition-all" placeholder="Enter district">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">State *</label>
+                                <input type="text" id="state" required class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none transition-all" placeholder="Enter state">
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between items-center mb-1">
+                                <label class="block text-sm font-medium text-slate-700">Full Delivery Address *</label>
+                                <button type="button" id="aiFixAddress" class="text-[11px] ai-btn text-white px-3 py-1 rounded-md hover:opacity-90 transition-opacity flex items-center gap-1 font-bold shadow-sm">
+                                    <span id="aiBtnText">✨ AI Fix Format</span>
+                                </button>
+                            </div>
+                            <textarea id="address" required rows="2" class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none transition-all shadow-sm" placeholder="House No, Landmark, Area..."></textarea>
+                        </div>
+
+                        <button type="submit" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-black py-4 px-4 rounded-xl shadow-lg transition-transform active:scale-95 flex justify-center items-center gap-2 text-xl mt-4">
+                            🛒 SUBMIT ORDER
+                        </button>
+                    </form>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // API Setup for Gemini AI Address Fixer
+        const apiKey = ""; // Insert your Gemini API key here
+        const modelName = "gemini-2.5-flash-preview-09-2025";
+
+        async function callGemini(prompt) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+                systemInstruction: { parts: [{ text: "You are an Indian address formatting expert. Keep it professional, concise, and return ONLY the cleaned address string." }] }
+            };
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const result = await response.json();
+                return result.candidates?.[0]?.content?.parts?.[0]?.text || "";
+            } catch (e) {
+                console.error("AI Error:", e);
+                return null;
+            }
+        }
+
+        // ✨ AI Address Fix Logic
+        document.getElementById('aiFixAddress').addEventListener('click', async () => {
+            const addrInput = document.getElementById('address');
+            const btnText = document.getElementById('aiBtnText');
+            const currentVal = addrInput.value;
+
+            if (!currentVal || currentVal.trim().length < 5) {
+                alert("Please type your basic address first!");
+                return;
+            }
+
+            const originalText = btnText.innerText;
+            btnText.innerText = "⏳ Fixing...";
+            
+            const fixed = await callGemini(`Clean and format this Indian delivery address: ${currentVal}`);
+            
+            if (fixed) {
+                addrInput.value = fixed.trim();
+            } else {
+                alert("AI could not process the address right now.");
+            }
+            
+            btnText.innerText = originalText;
+        });
+
+        // 🚀 Form Submit Logic
+        document.getElementById('orderForm').addEventListener('submit', (e) => {
+            e.preventDefault(); // Prevent page reload
+            
+            // 1. Hide the main form content
+            document.getElementById('mainContent').style.display = 'none';
+            
+            // 2. Show the full-screen success message
+            document.getElementById('successScreen').style.display = 'flex';
+        });
+    </script>
+</body>
+</html>
